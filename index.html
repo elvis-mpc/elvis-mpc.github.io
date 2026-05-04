@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="ELVIS: Ensemble-Calibrated Latent Imagination for Long-Horizon Visual MPC" />
+  <meta property="og:title" content="ELVIS: Long-Horizon Visual MPC" />
+  <meta property="og:description" content="A memory-based, uncertainty-aware latent MPC framework for visual control under partial observability." />
+  <meta property="og:image" content="assets/hero_poster.jpg" />
+  <title>ELVIS: Ensemble-Calibrated Latent Imagination for Long-Horizon Visual MPC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, svg: { fontCache: 'global' } };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <!-- FINAL_PACKAGE_CLICKABLE_FOOTER_BOLDED_ABSTRACT -->
+  <header class="site-header" id="top">
+    <nav class="nav wrap" aria-label="Main navigation">
+      <a class="brand" href="#top" aria-label="ELVIS home">
+        <span class="brand-mark">E</span>
+        <span>ELVIS</span>
+      </a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <div class="nav-links" id="nav-links">
+        <a href="#abstract">Abstract</a>
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+        <a href="#sim2real">Sim-to-real</a>
+        <a href="#bibtex">BibTeX</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero hero-video-layout">
+      <div class="wrap hero-stack">
+        <div class="hero-copy hero-copy-centered">
+          <p class="eyebrow">Long-horizon visual MPC under partial observability</p>
+          <h1>ELVIS: Ensemble-Calibrated Latent Imagination for Long-Horizon Visual MPC</h1>
+          <p class="hero-subtitle">
+            ELVIS combines recurrent world-model memory, multimodal latent MPPI, and critic-ensemble uncertainty to make deep visual imagination practical for long-horizon control.
+          </p>
+          <div class="authors" aria-label="Authors">
+            <a href="#">Yurui Du</a><span>·</span>
+            <a href="#">Pinhao Song</a><span>·</span>
+            <a href="#">Yutong Hu</a><span>·</span>
+            <a href="#">Renaud Detry</a>
+          </div>
+          <p class="affiliation">KU Leuven · Flanders Make at KU Leuven</p>
+          <div class="button-row">
+            <a class="button primary" href="assets/paper.pdf">Paper PDF</a>
+            <a class="button" href="https://github.com/RILEY-REEDUS/ELVIS">Code</a>
+            <a class="button" href="#bibtex">BibTeX</a>
+          </div>
+        </div>
+
+        <div class="hero-media-shell card-glow">
+          <div class="hero-media">
+            <video controls autoplay muted loop playsinline poster="assets/hero_poster.jpg">
+              <source src="assets/hero_video.mp4" type="video/mp4" />
+            </video>
+            <div class="media-caption-bar">
+              <div>
+                <span class="caption-label">Teaser video</span>
+                <strong>Visual MPC for sand spraying under severe occlusion</strong>
+              </div>
+              <p>The task is to spread material evenly despite noisy, partially missing observations.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section slim" id="abstract">
+      <div class="wrap two-col">
+        <div>
+          <p class="section-kicker">Abstract</p>
+          <h2>Reliable long-horizon planning from pixels</h2>
+        </div>
+        <div class="prose">
+          <p>
+            Visual model-based RL is powerful, but long latent rollouts can branch into multiple plausible futures and accumulate model error, especially when visual evidence is corrupted by occlusions. ELVIS addresses these issues with a <strong>Dreamer-style recurrent state-space model</strong>, a <strong>Gaussian-mixture MPPI planner</strong> that preserves multiple long-horizon action hypotheses, and an <strong>ensemble-UCB-gated $\lambda_t$-return</strong> that softly truncates unreliable imagination.
+          </p>
+          <p>
+            The same uncertainty-aware return is used for imagined actor-critic learning and online MPPI scoring, aligning the learned policy prior with the planner. Across fourteen DeepMind Control visual tasks and a <strong>real-world sand-spraying setup with severe occlusions</strong>, ELVIS improves robustness, data efficiency, and zero-shot transfer.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="method">
+      <div class="wrap">
+        <div class="centered-heading narrow">
+          <p class="section-kicker">Method</p>
+          <h2>Memory, mixture planning, and calibrated imagination</h2>
+          <p>ELVIS turns the current visual history into a compact latent belief, plans over multiple action-sequence hypotheses, then scores rollouts with the same uncertainty-aware return used to train its actor and critic.</p>
+        </div>
+
+        <div class="method-grid">
+          <article class="method-card large">
+            <div class="method-text">
+              <span class="pill">World model</span>
+              <h3>RSSM belief for occluded visual control</h3>
+              <p>The encoder infers stochastic latents from observations while a recurrent deterministic state carries memory forward. Future planning uses prior latent transitions when observations are unavailable or unreliable.</p>
+            </div>
+            <img src="assets/rssm_world_model.png" alt="RSSM world model diagram with deterministic and stochastic latent states." />
+          </article>
+
+          <article class="method-card">
+            <div class="method-text">
+              <span class="pill">Planner</span>
+              <h3>GMM-MPPI preserves branches</h3>
+              <p>Instead of a single Gaussian proposal, ELVIS keeps $M$ Gaussian action-sequence modes and updates each mode by weighted moment matching.</p>
+            </div>
+            <img src="assets/gmm_mppi.png" alt="Gaussian mixture MPPI diagram showing multiple rollout modes." />
+          </article>
+
+          <article class="method-card">
+            <div class="method-text">
+              <span class="pill">Return</span>
+              <h3>Ensemble-UCB gates $\lambda_t$</h3>
+              <p>High-UCB states trigger stronger bootstrapping; low-UCB states allow deeper look-ahead. This softly reduces reliance on unreliable distant imagination.</p>
+            </div>
+            <img src="assets/ucb_lambda.png" alt="Imaginary TD learning with UCB-gated lambda returns." />
+          </article>
+        </div>
+
+        <div class="formula-card">
+          <div>
+            <span class="pill">Shared scoring rule</span>
+            <h3>One return for learning and planning</h3>
+          </div>
+          <div class="formula-block">
+            $$\lambda_t = \lambda_{\max} - (\lambda_{\max}-\lambda_{\min})\,\mathrm{norm}(\mathrm{UCB}(\hat{s}_t))$$
+            $$G_t = \hat{r}_t + \gamma\left[(1-\lambda_t)\mu_{t+1} + \lambda_t G_{t+1}\right]$$
+          </div>
+          <p>
+            $G_0$ trains the imagined actor-critic prior and scores candidate trajectories in GMM-MPPI, so policy learning and online planning optimize the same uncertainty-calibrated objective.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section results" id="results">
+      <div class="wrap">
+        <div class="centered-heading narrow">
+          <p class="section-kicker">DeepMind Control Suite</p>
+          <h2>Stronger visual control across 14 tasks</h2>
+          <p>ELVIS ranks first or second on every DMC visual benchmark in the paper and achieves the strongest aggregate return over training.</p>
+        </div>
+
+        <figure class="figure-card wide">
+          <img src="assets/dmc_results.png" alt="Learning curves for 14 DeepMind Control visual tasks comparing ELVIS, TD-MPC2, and DreamerV3." />
+          <figcaption>Per-task DMC visual control learning curves and aggregate score. Shaded bands show 95% confidence intervals over five seeds.</figcaption>
+        </figure>
+
+        <div class="single-note-card">
+          <h3>Main takeaway</h3>
+          <p>ELVIS improves sample efficiency and final performance while remaining consistently competitive across all tasks, showing that recurrent memory, long-horizon planning, and uncertainty-aware return shaping help not only in heavily occluded settings but also on standard visual-control benchmarks.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section sim2real" id="sim2real">
+      <div class="wrap">
+        <div class="centered-heading narrow">
+          <p class="section-kicker">Zero-shot sim-to-real</p>
+          <h2>Real-world sand-spraying results</h2>
+          <p>The qualitative comparison below shows how ELVIS maintains more uniform coverage under heavy dust and partial observability after transfer from simulation.</p>
+        </div>
+
+        <figure class="figure-card wide sim2real-hero-figure">
+          <img src="assets/real_world_sand.png" alt="Qualitative zero-shot sand-spraying results comparing ELVIS, TD-MPC2, and DreamerV3." />
+          <figcaption>For each method, the top row shows grayscale scene images for visualization only and the bottom row shows the corresponding heightmaps used for evaluation. ELVIS achieves the most uniform final deposition under real-world occlusions.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="bibtex">
+      <div class="wrap bib-wrap">
+        <div>
+          <p class="section-kicker">Citation</p>
+          <h2>BibTeX</h2>
+          <p class="prose compact">Replace the venue field once the camera-ready metadata is finalized.</p>
+        </div>
+        <div class="bib-card">
+          <button class="copy-button" data-copy-target="bibtex-code">Copy</button>
+          <pre id="bibtex-code"><code>@inproceedings{du2026elvis,
+  title     = {ELVIS: Ensemble-Calibrated Latent Imagination for Long-Horizon Visual MPC},
+  author    = {Du, Yurui and Song, Pinhao and Hu, Yutong and Detry, Renaud},
+  booktitle = {Robotics: Science and Systems},
+  year      = {2026}
+}</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-grid">
+      <p>© ELVIS authors. Website inspired by the <a href="https://nerfies.github.io/" target="_blank" rel="noopener">Nerfies</a>, <a href="https://ebmplanner.github.io/" target="_blank" rel="noopener">EBMPlanner</a>, and <a href="https://mini-diffuse-actor.github.io/" target="_blank" rel="noopener">Mini Diffuser</a> academic project pages.</p>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,15 @@
+This is the corrected ELVIS project page package.
+
+Open index.html in this folder, or run:
+
+python3 -m http.server 8000
+
+Then open:
+http://localhost:8000
+
+Verified changes:
+- clickable footer links to Nerfies, EBMPlanner, and Mini Diffuser
+- bold keywords in the abstract
+- no context text or keyword chips under the hero
+- no supplementary video button
+- no highlights section
